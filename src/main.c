@@ -4,53 +4,6 @@
 
 #include "common.h"
 
-const char* KEYWORDS[] = {
-    "auto",
-    "break",
-    "case",
-    "char",
-    "const",
-    "continue",
-    "default",
-    "do",
-    "double",
-    "else",
-    "enum",
-    "extern",
-    "float",
-    "for",
-    "goto",
-    "if",
-    "inline",
-    "int",
-    "long",
-    "register",
-    "restrict",
-    "return",
-    "short",
-    "signed",
-    "sizeof",
-    "static",
-    "struct",
-    "switch",
-    "typedef",
-    "union",
-    "unsigned",
-    "void",
-    "volatile",
-    "while",
-    "_Alignas",
-    "_Alignof",
-    "_Atomic",
-    "_Bool",
-    "_Complex",
-    "_Generic",
-    "_Imaginary",
-    "_Noreturn",
-    "_Static_assert",
-    "_Thread_local",
-};
-
 struct Cursor
 {
     char* cur;
@@ -69,15 +22,120 @@ struct Token
     struct Cursor end;
 };
 
+#define ADD_TOKENS(ADD_TOKEN) \
+    ADD_TOKEN(UNKNOWN, "UNKNOWN"), \
+    ADD_TOKEN(IDENTIFIER, "IDENTIFIER"), \
+    ADD_TOKEN(CONSTANT, "CONSTANT"), \
+    ADD_TOKEN(STRING_LITERAL, "STRING_LITERAL"), \
+ \
+    ADD_TOKEN(AUTO, "auto"), \
+    ADD_TOKEN(BREAK, "break"), \
+    ADD_TOKEN(CASE, "case"), \
+    ADD_TOKEN(CHAR, "char"), \
+    ADD_TOKEN(CONST, "const"), \
+    ADD_TOKEN(CONTINUE, "continue"), \
+    ADD_TOKEN(DEFAULT, "default"), \
+    ADD_TOKEN(DO, "do"), \
+    ADD_TOKEN(DOUBLE, "double"), \
+    ADD_TOKEN(ELSE, "else"), \
+    ADD_TOKEN(ENUM, "enum"), \
+    ADD_TOKEN(EXTERN, "extern"), \
+    ADD_TOKEN(FLOAT, "float"), \
+    ADD_TOKEN(FOR, "for"), \
+    ADD_TOKEN(GOTO, "goto"), \
+    ADD_TOKEN(IF, "if"), \
+    ADD_TOKEN(INLINE, "inline"), \
+    ADD_TOKEN(INT, "int"), \
+    ADD_TOKEN(LONG, "long"), \
+    ADD_TOKEN(REGISTER, "register"), \
+    ADD_TOKEN(RESTRICT, "restrict"), \
+    ADD_TOKEN(RETURN, "return"), \
+    ADD_TOKEN(SHORT, "short"), \
+    ADD_TOKEN(SIGNED, "signed"), \
+    ADD_TOKEN(SIZEOF, "sizeof"), \
+    ADD_TOKEN(STATIC, "static"), \
+    ADD_TOKEN(STRUCT, "struct"), \
+    ADD_TOKEN(SWITCH, "switch"), \
+    ADD_TOKEN(TYPEDEF, "typedef"), \
+    ADD_TOKEN(UNION, "union"), \
+    ADD_TOKEN(UNSIGNED, "unsigned"), \
+    ADD_TOKEN(VOID, "void"), \
+    ADD_TOKEN(VOLATILE, "volatile"), \
+    ADD_TOKEN(WHILE, "while"), \
+    ADD_TOKEN(ALIGNAS, "alignas"), \
+    ADD_TOKEN(ALIGNOF, "alignof"), \
+    ADD_TOKEN(ATOMIC, "atomic"), \
+    ADD_TOKEN(BOOL, "bool"), \
+    ADD_TOKEN(COMPLEX, "complex"), \
+    ADD_TOKEN(GENERIC, "generic"), \
+    ADD_TOKEN(IMAGINARY, "imaginary"), \
+    ADD_TOKEN(NORETURN, "noreturn"), \
+    ADD_TOKEN(STATIC_ASSERT, "static_assert"), \
+    ADD_TOKEN(THREAD_LOCAL, "thread_local"), \
+ \
+    ADD_TOKEN(ELLIPSIS, "..."), \
+    ADD_TOKEN(LSHIFT_ASSIGN, "<<="), \
+    ADD_TOKEN(RSHIFT_ASSIGN, ">>="), \
+    ADD_TOKEN(ARROW, "->"), \
+    ADD_TOKEN(INCREMENT, "++"), \
+    ADD_TOKEN(DECREMENT, "--"), \
+    ADD_TOKEN(LSHIFT, "<<"), \
+    ADD_TOKEN(RSHIFT, ">>"), \
+    ADD_TOKEN(LTE, "<="), \
+    ADD_TOKEN(GTE, ">="), \
+    ADD_TOKEN(EQ, "=="), \
+    ADD_TOKEN(NEQ, "!="), \
+    ADD_TOKEN(LOGICAL_AND, "&&"), \
+    ADD_TOKEN(LOGICAL_OR, "||"), \
+    ADD_TOKEN(MULT_ASSIGN, "*="), \
+    ADD_TOKEN(DIV_ASSIGN, "/="), \
+    ADD_TOKEN(MOD_ASSIGN, "%%="), \
+    ADD_TOKEN(ADD_ASSIGN, "+="), \
+    ADD_TOKEN(SUB_ASSIGN, "-="), \
+    ADD_TOKEN(BITWISE_AND_ASSIGN, "&="), \
+    ADD_TOKEN(BITWISE_XOR_ASSIGN, "^="), \
+    ADD_TOKEN(BITWISE_OR_ASSIGN, "|="), \
+    ADD_TOKEN(LBRACKET, "["), \
+    ADD_TOKEN(RBRACKET, "]"), \
+    ADD_TOKEN(LPAREN, "("), \
+    ADD_TOKEN(RPAREN, ")"), \
+    ADD_TOKEN(LBRACE, "{"), \
+    ADD_TOKEN(RBRACE, "}"), \
+    ADD_TOKEN(DOT, "."), \
+    ADD_TOKEN(BITWISE_AND, "&"), \
+    ADD_TOKEN(ASTERISK, "*"), \
+    ADD_TOKEN(PLUS, "+"), \
+    ADD_TOKEN(MINUS, "-"), \
+    ADD_TOKEN(BITWISE_NOT, "~"), \
+    ADD_TOKEN(LOGICAL_NOT, "!"), \
+    ADD_TOKEN(DIV, "/"), \
+    ADD_TOKEN(MOD, "%%"), \
+    ADD_TOKEN(LT, "<"), \
+    ADD_TOKEN(GT, ">"), \
+    ADD_TOKEN(BITWISE_XOR, "^"), \
+    ADD_TOKEN(BITWISE_OR, "|"), \
+    ADD_TOKEN(QUESTION_MARK, "?"), \
+    ADD_TOKEN(COLON, ":"), \
+    ADD_TOKEN(SEMICOLON, ";"), \
+    ADD_TOKEN(ASSIGN, "="), \
+    ADD_TOKEN(COMMA, ","), \
+    ADD_TOKEN(PREPROCESSOR_DIRECTIVE, "#"), \
+    ADD_TOKEN(PREPROCESSOR_CONCAT, "##"),
+
+
 enum TokenType
 {
-    TOKEN_UNKNOWN,
+#define AS_ENUM(A, B) TOKEN_##A
+    ADD_TOKENS(AS_ENUM)
+#undef AS_ENUM
 
-    TOKEN_KEYWORD,
-    TOKEN_IDENTIFIER,
-    TOKEN_CONSTANT,
-    TOKEN_STRING_LITERAL,
-    TOKEN_PUNCTUATOR,
+    NUM_TOKEN_TYPES,
+};
+
+const char* TOKEN_STRS[] = {
+#define AS_STR(A, B) B
+    ADD_TOKENS(AS_STR)
+#undef AS_STR
 };
 
 struct FileBuf
@@ -145,7 +203,6 @@ static inline u64 cursor_diff(const struct Cursor c0, const struct Cursor c1)
 //     ASSERT_CURSOR_VALID(cur);
 //     return cur->cur == cur->start ? 0 : *(cur->cur - 1);
 // }
-
 
 static inline char cursor_get_cur(struct Cursor* cur)
 {
@@ -421,62 +478,57 @@ static inline u64 cursor_eat_string_literal(struct Cursor* cur)
     return cursor_diff(*cur, init_cur);
 }
 
-static inline u64 cursor_eat_punctuator(struct Cursor* cur)
+static inline u64 cursor_eat_punctuator(struct Cursor* cur, enum TokenType* token_type)
 {
-    if(cursor_eat_str(cur, "%%:%%:")) return 4;
-    if(cursor_eat_str(cur, "...")) return 3;
-    if(cursor_eat_str(cur, "<<=")) return 3;
-    if(cursor_eat_str(cur, ">>=")) return 3;
-    if(cursor_eat_str(cur, "->")) return 2;
-    if(cursor_eat_str(cur, "++")) return 2;
-    if(cursor_eat_str(cur, "--")) return 2;
-    if(cursor_eat_str(cur, "<<")) return 2;
-    if(cursor_eat_str(cur, ">>")) return 2;
-    if(cursor_eat_str(cur, "<=")) return 2;
-    if(cursor_eat_str(cur, ">=")) return 2;
-    if(cursor_eat_str(cur, "==")) return 2;
-    if(cursor_eat_str(cur, "!=")) return 2;
-    if(cursor_eat_str(cur, "&&")) return 2;
-    if(cursor_eat_str(cur, "||")) return 2;
-    if(cursor_eat_str(cur, "*=")) return 2;
-    if(cursor_eat_str(cur, "/=")) return 2;
-    if(cursor_eat_str(cur, "%%=")) return 2;
-    if(cursor_eat_str(cur, "+=")) return 2;
-    if(cursor_eat_str(cur, "-=")) return 2;
-    if(cursor_eat_str(cur, "##")) return 2;
-    if(cursor_eat_str(cur, "<:")) return 2;
-    if(cursor_eat_str(cur, ":>")) return 2;
-    if(cursor_eat_str(cur, "<%%")) return 2;
-    if(cursor_eat_str(cur, "%%>")) return 2;
-    if(cursor_eat_str(cur, "%%:")) return 2;
-    if(cursor_eat_str(cur, "&=")) return 2;
-    if(cursor_eat_str(cur, "^=")) return 2;
-    if(cursor_eat_str(cur, "|=")) return 2;
-    if(cursor_eat_char(cur, '[')) return 1;
-    if(cursor_eat_char(cur, ']')) return 1;
-    if(cursor_eat_char(cur, '(')) return 1;
-    if(cursor_eat_char(cur, ')')) return 1;
-    if(cursor_eat_char(cur, '{')) return 1;
-    if(cursor_eat_char(cur, '}')) return 1;
-    if(cursor_eat_char(cur, '.')) return 1;
-    if(cursor_eat_char(cur, '&')) return 1;
-    if(cursor_eat_char(cur, '*')) return 1;
-    if(cursor_eat_char(cur, '+')) return 1;
-    if(cursor_eat_char(cur, '-')) return 1;
-    if(cursor_eat_char(cur, '~')) return 1;
-    if(cursor_eat_char(cur, '!')) return 1;
-    if(cursor_eat_char(cur, '/')) return 1;
-    if(cursor_eat_char(cur, '%')) return 1;
-    if(cursor_eat_char(cur, '<')) return 1;
-    if(cursor_eat_char(cur, '>')) return 1;
-    if(cursor_eat_char(cur, '^')) return 1;
-    if(cursor_eat_char(cur, '|')) return 1;
-    if(cursor_eat_char(cur, '?')) return 1;
-    if(cursor_eat_char(cur, ':')) return 1;
-    if(cursor_eat_char(cur, ';')) return 1;
-    if(cursor_eat_char(cur, '=')) return 1;
-    if(cursor_eat_char(cur, ',')) return 1;
-    if(cursor_eat_char(cur, '#')) return 1;
+    if(cursor_eat_str(cur, "...")) { *token_type = TOKEN_ELLIPSIS; return 3; }
+    if(cursor_eat_str(cur, "<<=")) { *token_type = TOKEN_LSHIFT_ASSIGN; return 3; }
+    if(cursor_eat_str(cur, ">>=")) { *token_type = TOKEN_RSHIFT_ASSIGN; return 3; }
+    if(cursor_eat_str(cur, "->"))  { *token_type = TOKEN_ARROW; return 2; }
+    if(cursor_eat_str(cur, "++"))  { *token_type = TOKEN_INCREMENT; return 2; }
+    if(cursor_eat_str(cur, "--"))  { *token_type = TOKEN_DECREMENT; return 2; }
+    if(cursor_eat_str(cur, "<<"))  { *token_type = TOKEN_LSHIFT; return 2; }
+    if(cursor_eat_str(cur, ">>"))  { *token_type = TOKEN_RSHIFT; return 2; }
+    if(cursor_eat_str(cur, "<="))  { *token_type = TOKEN_LTE; return 2; }
+    if(cursor_eat_str(cur, ">="))  { *token_type = TOKEN_GTE; return 2; }
+    if(cursor_eat_str(cur, "=="))  { *token_type = TOKEN_EQ; return 2; }
+    if(cursor_eat_str(cur, "!="))  { *token_type = TOKEN_NEQ; return 2; }
+    if(cursor_eat_str(cur, "&&"))  { *token_type = TOKEN_LOGICAL_AND; return 2; }
+    if(cursor_eat_str(cur, "||"))  { *token_type = TOKEN_LOGICAL_OR; return 2; }
+    if(cursor_eat_str(cur, "*="))  { *token_type = TOKEN_MULT_ASSIGN; return 2; }
+    if(cursor_eat_str(cur, "/="))  { *token_type = TOKEN_DIV_ASSIGN; return 2; }
+    if(cursor_eat_str(cur, "%%=")) { *token_type = TOKEN_MOD_ASSIGN; return 2; }
+    if(cursor_eat_str(cur, "+="))  { *token_type = TOKEN_ADD_ASSIGN; return 2; }
+    if(cursor_eat_str(cur, "-="))  { *token_type = TOKEN_SUB_ASSIGN; return 2; }
+    if(cursor_eat_str(cur, "&="))  { *token_type = TOKEN_BITWISE_AND_ASSIGN; return 2; }
+    if(cursor_eat_str(cur, "^="))  { *token_type = TOKEN_BITWISE_XOR_ASSIGN; return 2; }
+    if(cursor_eat_str(cur, "|="))  { *token_type = TOKEN_BITWISE_OR_ASSIGN; return 2; }
+    if(cursor_eat_char(cur, '['))  { *token_type = TOKEN_LBRACKET; return 1; }
+    if(cursor_eat_char(cur, ']'))  { *token_type = TOKEN_RBRACKET; return 1; }
+    if(cursor_eat_char(cur, '('))  { *token_type = TOKEN_LPAREN; return 1; }
+    if(cursor_eat_char(cur, ')'))  { *token_type = TOKEN_RPAREN; return 1; }
+    if(cursor_eat_char(cur, '{'))  { *token_type = TOKEN_LBRACE; return 1; }
+    if(cursor_eat_char(cur, '}'))  { *token_type = TOKEN_RBRACE; return 1; }
+    if(cursor_eat_char(cur, '.'))  { *token_type = TOKEN_DOT; return 1; }
+    if(cursor_eat_char(cur, '&'))  { *token_type = TOKEN_BITWISE_AND; return 1; }
+    if(cursor_eat_char(cur, '*'))  { *token_type = TOKEN_ASTERISK; return 1; }
+    if(cursor_eat_char(cur, '+'))  { *token_type = TOKEN_PLUS; return 1; }
+    if(cursor_eat_char(cur, '-'))  { *token_type = TOKEN_MINUS; return 1; }
+    if(cursor_eat_char(cur, '~'))  { *token_type = TOKEN_BITWISE_NOT; return 1; }
+    if(cursor_eat_char(cur, '!'))  { *token_type = TOKEN_LOGICAL_NOT; return 1; }
+    if(cursor_eat_char(cur, '/'))  { *token_type = TOKEN_DIV; return 1; }
+    if(cursor_eat_char(cur, '%'))  { *token_type = TOKEN_MOD; return 1; }
+    if(cursor_eat_char(cur, '<'))  { *token_type = TOKEN_LT; return 1; }
+    if(cursor_eat_char(cur, '>'))  { *token_type = TOKEN_GT; return 1; }
+    if(cursor_eat_char(cur, '^'))  { *token_type = TOKEN_BITWISE_XOR; return 1; }
+    if(cursor_eat_char(cur, '|'))  { *token_type = TOKEN_BITWISE_OR; return 1; }
+    if(cursor_eat_char(cur, '?'))  { *token_type = TOKEN_QUESTION_MARK; return 1; }
+    if(cursor_eat_char(cur, ':'))  { *token_type = TOKEN_COLON; return 1; }
+    if(cursor_eat_char(cur, ';'))  { *token_type = TOKEN_SEMICOLON; return 1; }
+    if(cursor_eat_char(cur, '='))  { *token_type = TOKEN_ASSIGN; return 1; }
+    if(cursor_eat_char(cur, ','))  { *token_type = TOKEN_COMMA; return 1; }
+
+    if(cursor_eat_char(cur, '#'))  { *token_type = TOKEN_PREPROCESSOR_DIRECTIVE; return 1; }
+    if(cursor_eat_str(cur, "##"))  { *token_type = TOKEN_PREPROCESSOR_CONCAT; return 2; }
 
     return 0;
 }
@@ -604,8 +656,8 @@ int main(int argc, char** argv)
 
     struct FileBuf* file_buf = &g_memory->file_bufs[0];
 
-    //const char* file = "/home/mfritz/scratch/test.c";
-    const char* file = "/home/mfritz/projects/game2/src/platform_win32/platform_win32_render.c";
+    const char* file = "/home/mfritz/scratch/test.c";
+    //const char* file = "/home/mfritz/projects/game2/src/platform_win32/platform_win32_render.c";
     file_buf->size = read_file(file_buf->buf, sizeof(file_buf->buf), file);
     if(file_buf->size == 0)
     {
@@ -698,6 +750,17 @@ int main(int argc, char** argv)
             if(cursor_eat_identifier(&cur))
             {
                 token_type = TOKEN_IDENTIFIER;
+
+                // TODO(mfritz): Don't loop over all token types - only keywords.
+                for(u64 i = 0; i < NUM_TOKEN_TYPES; i++)
+                {
+                    const u64 token_len = cur.cur - precur.cur;
+                    const u64 keyword_len = cstr_len(TOKEN_STRS[i]);
+                    if(token_len == keyword_len && memcmp(precur.cur, TOKEN_STRS[i], token_len) == 0)
+                    {
+                        token_type = i;
+                    }
+                }
             }
             else if(cursor_eat_constant(&cur))
             {
@@ -707,9 +770,8 @@ int main(int argc, char** argv)
             {
                 token_type = TOKEN_STRING_LITERAL;
             }
-            else if(cursor_eat_punctuator(&cur))
+            else if(cursor_eat_punctuator(&cur, &token_type))
             {
-                token_type = TOKEN_PUNCTUATOR;
             }
             else
             {
@@ -734,18 +796,11 @@ int main(int argc, char** argv)
         const struct Token* token = &g_memory->tokens[i_token];
         char buf[256] = {};
         memcpy(buf, token->start.cur, min_u64(token->end.cur - token->start.cur, sizeof(buf) - 1));
-        const char* token_type_strs[] = {
-            "UNKNOWN",
-            "KEYWORD",
-            "IDENTIFIER",
-            "CONSTANT",
-            "STRING_LITERAL",
-            "PUNCTUATOR",
-        };
+        
         const enum TokenType token_type = g_memory->token_types[i_token];
-        printf("/* %s */ %s \n", token_type_strs[token_type], buf);
-        //printf("%s ", buf);
+        printf("%32s : %s \n", TOKEN_STRS[token_type], buf);
     }
+
 
 
     return 0;
