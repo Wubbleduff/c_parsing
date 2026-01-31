@@ -304,6 +304,7 @@ void make_dirs(String256 path)
 
 int main()
 {
+    int exit_code = EXIT_SUCCESS;
     int ret;
     String256 src_dir = MAKE_STRING256("src");
 
@@ -523,6 +524,7 @@ int main()
 
         if(compile_error)
         {
+            exit_code = EXIT_FAILURE;
             break;
         }
 
@@ -581,4 +583,6 @@ int main()
             run_cmd(cmd.s);
         }
     }
+
+    return exit_code;
 }
